@@ -213,12 +213,8 @@ class GuiApp:
         }
 
     # ------------------------------------------------------------ dossiers
-    @api_method
-    def pick_input_dir(self):
-        result = self._window.create_file_dialog(webview.FOLDER_DIALOG)
-        if not result:
-            return self._state_snapshot()
-        self.input_dir = Path(result[0])
+    def _load_input_dir(self, path: Path):
+        self.input_dir = path
         self.paths = rw.find_images(self.input_dir)
         self.index = 0
         self.rects = {}
@@ -228,6 +224,24 @@ class GuiApp:
         if not self.paths:
             self._push_toast("Aucune image trouvée dans ce dossier.")
         LOGGER.info("Dossier source : %s (%d image(s))", self.input_dir, len(self.paths))
+
+    @api_method
+    def pick_input_dir(self):
+        result = self._window.create_file_dialog(webview.FOLDER_DIALOG)
+        if not result:
+            return self._state_snapshot()
+        self._load_input_dir(Path(result[0]))
+        self._push_state()
+        return self._state_snapshot()
+
+    @api_method
+    def set_input_dir(self, path):
+        path = path.strip().strip('"')
+        p = Path(path)
+        if not path or not p.is_dir():
+            self._push_toast(f"Dossier introuvable : {path}")
+            return self._state_snapshot()
+        self._load_input_dir(p)
         self._push_state()
         return self._state_snapshot()
 
@@ -237,6 +251,18 @@ class GuiApp:
         if not result:
             return self._state_snapshot()
         self.output_dir = Path(result[0])
+        LOGGER.info("Dossier de sortie : %s", self.output_dir)
+        self._push_state()
+        return self._state_snapshot()
+
+    @api_method
+    def set_output_dir(self, path):
+        # Contrairement au dossier source, la sortie n'a pas besoin d'exister
+        # déjà : run_batch() la crée (mkdir parents=True) au lancement.
+        path = path.strip().strip('"')
+        if not path:
+            return self._state_snapshot()
+        self.output_dir = Path(path)
         LOGGER.info("Dossier de sortie : %s", self.output_dir)
         self._push_state()
         return self._state_snapshot()

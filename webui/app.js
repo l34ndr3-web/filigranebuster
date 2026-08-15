@@ -171,8 +171,11 @@
     state = s;
     currentRect = s.rect ? { x: s.rect[0], y: s.rect[1], w: s.rect[2], h: s.rect[3] } : null;
 
-    $('input-dir').value = s.inputDir || '';
-    $('output-dir').value = s.outputDir || '';
+    // Ne pas écraser une saisie en cours si l'utilisateur est en train de
+    // taper/coller dans le champ au moment où un état arrive (ex: pendant
+    // qu'un traitement de lot pousse des mises à jour de progression).
+    if (document.activeElement !== $('input-dir')) $('input-dir').value = s.inputDir || '';
+    if (document.activeElement !== $('output-dir')) $('output-dir').value = s.outputDir || '';
 
     const img = $('preview-img');
     const empty = $('viewport-empty');
@@ -286,6 +289,11 @@
     $('btn-pick-input').addEventListener('click', () => window.pywebview.api.pick_input_dir());
     $('btn-pick-output').addEventListener('click', () => window.pywebview.api.pick_output_dir());
     $('btn-open-output').addEventListener('click', () => window.pywebview.api.open_output_dir());
+
+    $('input-dir').addEventListener('change', (e) => window.pywebview.api.set_input_dir(e.target.value));
+    $('input-dir').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
+    $('output-dir').addEventListener('change', (e) => window.pywebview.api.set_output_dir(e.target.value));
+    $('output-dir').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
 
     $('btn-prev').addEventListener('click', () => {
       if (state && state.current) window.pywebview.api.go_to(state.current.index - 1);

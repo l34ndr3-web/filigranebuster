@@ -6,6 +6,10 @@ dist/
 # déjà dans build.bat (ligne de commande), pas besoin de les versionner.
 *.spec
 
+# Installateur compilé par Inno Setup — c'est un livrable, pas du code
+# source ; à publier séparément (GitHub Releases) plutôt qu'en commit.
+installer_output/
+
 # Journal généré à l'usage — spécifique à chaque machine, jamais utile à committer.
 filigranebuster.log
 
@@ -23,3 +27,4 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+.claude/
