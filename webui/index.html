@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>filigranebuster</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="nav-brand">filigranebuster</div>
+    <div class="dir-group">
+      <span class="dir-label">Source</span>
+      <input class="input" id="input-dir" readonly placeholder="Choisissez un dossier d'images…">
+      <button class="btn btn-secondary" id="btn-pick-input">Parcourir…</button>
+    </div>
+    <div class="dir-group">
+      <span class="dir-label">Sortie</span>
+      <input class="input" id="output-dir" readonly placeholder="Choisissez le dossier de sortie…">
+      <button class="btn btn-secondary" id="btn-pick-output">Parcourir…</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- Main column: selection viewport -->
+    <div class="main-col">
+      <div class="viewport-toolbar">
+        <button class="btn btn-icon" id="btn-prev" disabled>‹</button>
+        <div class="viewport-title" id="viewport-title">Aucune image</div>
+        <button class="btn btn-icon" id="btn-next" disabled>›</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" id="btn-skip" title="Raccourci : S">Ne pas traiter cette image (S)</button>
+        <button class="btn btn-ghost" id="btn-clear-rect">Effacer la zone</button>
+      </div>
+
+      <div class="viewport-wrap">
+        <div class="viewport" id="viewport">
+          <div class="viewport-empty" id="viewport-empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-neutral-600)" stroke-width="1.4">
+              <rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/>
+              <path d="M21 16l-5.5-5.5a2 2 0 0 0-2.8 0L4 19"/>
+            </svg>
+            <div>Choisissez un dossier source pour commencer</div>
+          </div>
+          <img id="preview-img" class="hidden" draggable="false" alt="">
+          <div class="sel-layer hidden" id="sel-layer">
+            <div class="sel-rect hidden" id="sel-rect">
+              <div class="handle nw" data-corner="nw"></div>
+              <div class="handle ne" data-corner="ne"></div>
+              <div class="handle sw" data-corner="sw"></div>
+              <div class="handle se" data-corner="se"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="viewport-hint">Cliquez-glissez sur l'image pour dessiner la zone du filigrane. Glissez l'intérieur pour la déplacer, les coins pour la redimensionner.</div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h4>Mode</h4>
+      <div class="seg full" id="seg-mode">
+        <label class="seg-opt"><input type="radio" name="mode" value="rect" checked>Zone exacte</label>
+        <label class="seg-opt"><input type="radio" name="mode" value="auto">Détection auto</label>
+      </div>
+      <div class="field-hint" id="mode-hint">La zone dessinée est effacée telle quelle sur toutes les images du dossier.</div>
+
+      <div class="hr"></div>
+
+      <div class="field" id="color-fields">
+        <label>Plage de luminosité (mode auto)</label>
+        <div class="range-pair">
+          <div class="range-row">
+            <span class="range-tag">min</span>
+            <input class="tk-range" type="range" id="color-min" min="0" max="255" value="180">
+            <span id="color-min-label">180</span>
+          </div>
+          <div class="range-row">
+            <span class="range-tag">max</span>
+            <input class="tk-range" type="range" id="color-max" min="0" max="255" value="250">
+            <span id="color-max-label">250</span>
+          </div>
+        </div>
+        <div class="field-hint">Filigrane clair (texte/logo blanc ou gris) : plage haute. Ajustez si l'aperçu ne capte pas tout.</div>
+      </div>
+
+      <div class="field">
+        <label>Rayon d'inpainting</label>
+        <div class="range-row">
+          <input class="tk-range" type="range" id="inpaint-radius" min="1" max="15" value="4">
+          <span id="inpaint-radius-label">4 px</span>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="preview-row">
+        <div class="result-box" id="result-box">
+          <div class="striped-placeholder" id="result-placeholder"><span>aperçu</span></div>
+          <img id="result-img" class="hidden" alt="">
+        </div>
+        <div class="preview-caption">Aperçu du résultat<br><span id="pixels-label">—</span></div>
+      </div>
+      <button class="btn btn-secondary btn-block" id="btn-refresh-preview">Actualiser l'aperçu</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="progress-group hidden" id="progress-group">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <span id="progress-label">0 / 0</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="result-summary" id="result-summary"></div>
+    <button class="btn btn-secondary" id="btn-open-output" disabled>Ouvrir le dossier de sortie</button>
+    <button class="btn btn-primary" id="btn-run">Traiter le dossier</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

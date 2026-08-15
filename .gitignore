@@ -1,0 +1,25 @@
+# Dossiers de sortie PyInstaller — régénérés à chaque build.bat.
+build/
+dist/
+
+# Fichiers .spec auto-générés par PyInstaller — nos options de build sont
+# déjà dans build.bat (ligne de commande), pas besoin de les versionner.
+*.spec
+
+# Journal généré à l'usage — spécifique à chaque machine, jamais utile à committer.
+filigranebuster.log
+
+# Environnements virtuels Python.
+venv/
+.venv/
+env/
+
+# Fichiers Python compilés.
+__pycache__/
+*.pyc
+
+# Fichiers Windows/éditeurs courants.
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
